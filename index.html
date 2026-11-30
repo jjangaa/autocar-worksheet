@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.11_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.12_20261201.html
+  [v.12] 학교 동시 접속 대비: 연결이 실패하면 묻는 간격을 늘렸다가(최대 15초) 다시 줄임, 화면을 다시 보면 바로 한 번 물어봄
   [v.11] '레벨 5 차가 생기면 하고 싶은 일' 칸을 상자 끝까지 늘리고 글자 수(20자 이내) 안내 + 남은 글자 수 표시
   [v.10] 첫 인사 화면이 선생님 덱의 반 이름을 받은 뒤에 떠서 학교·학년·반이 미리 채워짐(인터넷이 느릴 때 빈칸으로 뜨던 문제)
   [v.9] 수업 화면 첫 인사 + 학교·학년·반·모둠·이름 입력(결과물에 반영, 이름 끝 글자 *) · 센서 퀴즈 한 번만 고르기 + 자동 채점·총점(덱 퀴즈 장에서 학생 화면에도 문제가 뜸)
@@ -451,8 +452,10 @@
               apply(await r.json()); fails = 0; bar.classList.remove('off');
             } catch (_) { if (++fails >= 2) { bar.classList.add('off'); cbMsg.textContent = '연결을 다시 찾는 중… 활동지는 그대로 쓸 수 있어요'; } }
           }
-          setTimeout(poll, 4000 + Math.random() * 1500);
+          clearTimeout(pollT); pollT = setTimeout(poll, Math.min(15000, 4000 * Math.pow(1.6, Math.min(fails, 4))) + Math.random() * 1500);   // 실패하면 간격을 늘려 서버 부담을 줄임
         };
+        let pollT = 0;
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { clearTimeout(pollT); pollT = setTimeout(poll, 300); } });
         poll();
       }
       if (view === 'class') { if (room) startHub(); else codePage(); return; }
