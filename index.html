@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.9_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.10_20261130.html
+  [v.10] 첫 인사 화면이 선생님 덱의 반 이름을 받은 뒤에 떠서 학교·학년·반이 미리 채워짐(인터넷이 느릴 때 빈칸으로 뜨던 문제)
   [v.9] 수업 화면 첫 인사 + 학교·학년·반·모둠·이름 입력(결과물에 반영, 이름 끝 글자 *) · 센서 퀴즈 한 번만 고르기 + 자동 채점·총점(덱 퀴즈 장에서 학생 화면에도 문제가 뜸)
         · 자율주행 3단계·모둠 알고리즘은 드롭다운 · 반응 속도 게임 내장 · 다섯 글자 보내면 활동지 칸에도 자동 · 만들기 '모두 체크' · 역량 '중복 가능'
   [v.8] 학생 화면에서 패들렛 주소 ⚙️ 설정 칸을 없앰 → 패들렛 주소는 선생님 덱(목차 맨 아래)에서만 넣고, 학생 수업 화면·활동지 QR 주소(?padlet=)로 전달 · '↺ 내용 모두 지우기'는 도구 줄로
@@ -396,7 +397,9 @@
         const page = document.createElement('div'); page.className = 'live-page in-hub'; page.hidden = true; document.body.appendChild(page);
         let lastSig = null, fails = 0, hubLabel = '';
         // v.9 첫 인사 + 학교·학년·반·모둠·이름 (이름이 비어 있으면 한 번 뜸)
-        setTimeout(() => {
+        let gateDone = false;
+        const openGate = () => {
+          if (gateDone) return; gateDone = true;
           if ((window.wsGet('name') || '').trim()) return;
           const g = document.createElement('div'); g.className = 'gate';
           const pre = (hubLabel.match(/^(.+?(초등학교|중학교|고등학교))\s*(\d+)학년\s*(\d+)반/) || []);
@@ -419,12 +422,14 @@
             const tm = g.querySelector('#g-team').value; if (tm) window.wsSet('team', tm);
             window.wsSet('name', nm); g.remove();
           });
-        }, 900);
+        };
+        setTimeout(openGate, 4000);   // 연결이 늦어도 4초 뒤에는 뜸
         const apply = (d) => {
           let s = d && d.stage && typeof d.stage === 'object' ? d.stage : null;
           if (s && d.t && Date.now() - d.t > 4 * 3600e3) s = null;      // 4시간 넘은 옛 장은 무시
           const v = s && ['vote', 'survey', 'five', 'quiz'].includes(s.s) ? s.s : 'sheet';
           if (s && typeof s.label === 'string') hubLabel = s.label.slice(0, 40);
+          openGate();   // 첫 응답을 받은 뒤 → 반 이름으로 미리 채움
           const opt = { i: s ? Number(s.i) || 0 : 0, q: s && s.q === 'r2' ? 'r2' : 'a', since: s ? Number(s.since) || 0 : 0, form: s && typeof s.form === 'string' ? s.form : '', parts: cleanParts(s && s.parts) };
           if (s && typeof s.padlet === 'string' && window.setPadlet) window.setPadlet(s.padlet);
           const sig = JSON.stringify([v, v === 'sheet' ? opt.parts : opt]);
