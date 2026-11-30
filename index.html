@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.3_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.4_20261130.html
+  [v.4] 학생 화면: 주소 ?parts=quiz,concept,… 로 선생님이 고른 활동 칸만 보이고 번호도 1, 2, 3 … 다시 매김(결과지 이미지·PDF도 고른 칸만), 9 다섯 글자 소감 칸 추가
   [v.3] 학반 칸 추가 · 이름 끝 글자를 *로 가려서 이미지 저장·PDF/인쇄·패들렛 공유·파일 이름에 나오게(화면에서는 그대로 보임)
   [v.2] 디지털 활동지: 화면에서 바로 체크·입력(자동 저장) → 🖼 A4 이미지(PNG) 저장 · 📄 PDF/인쇄 · 📌 패들렛에 올리기(공유 시트 또는 이미지 저장 + 패들렛 열기)
         합본 내용 반영(반응 속도 게임 · 직업·진로), 정답 노출 없음
@@ -64,6 +65,9 @@
     .quiz select { width: 100%; font-size: 10pt; text-align: center; border: .3mm solid #BFDBFE; border-radius: 1.2mm; background: #FFFFFF; height: 6.4mm; }
     .quiz .ok { display: flex; align-items: center; gap: .6mm; font-size: 7.5pt; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+    .row2.one-col { grid-template-columns: 1fr; }
+    input.f.five { width: 60mm; font-size: 16pt; letter-spacing: .35em; text-align: center; }
+    .parts-note { margin: 0 0 2mm; font-size: 9pt; color: #1E40AF; }
     .flow3 { display: grid; grid-template-columns: 1fr 4mm 1fr 4mm 1fr; align-items: stretch; gap: 1mm; font-size: 9pt; }
     .flow3 .box { background: var(--tint); border-radius: 2mm; padding: 1.6mm 2mm; display: flex; flex-direction: column; gap: 1mm; }
     .flow3 .box b { color: var(--strong); }
@@ -116,13 +120,13 @@
       <div class="who"><span>학반</span><input class="f cls" data-k="cls" maxlength="8" placeholder="3-2" /><span>모둠</span><input class="f" data-k="team" maxlength="10" /><span>이름</span><input class="f nm" data-k="name" maxlength="12" /></div>
     </div>
 
-    <section>
+    <section data-part="quiz">
       <h2><span class="num">1</span> 센서 퀴즈 — 내가 고른 번호 <small>번호를 고르고, 맞으면 ✔</small></h2>
       <div class="quiz" id="quiz"></div>
     </section>
 
     <div class="row2">
-      <section>
+      <section data-part="concept">
         <h2><span class="num">2</span> 자율주행의 3단계</h2>
         <div class="flow3">
           <div class="box"><b>👁️ 1단계</b><input class="f" data-k="s1" maxlength="8" placeholder="____" /></div><div class="arr">▶</div>
@@ -130,14 +134,14 @@
           <div class="box"><b>⚙️ 3단계</b><input class="f" data-k="s3" maxlength="8" placeholder="____" /></div>
         </div>
       </section>
-      <section>
+      <section data-part="warmup">
         <h2><span class="num">3</span> 미니 게임 기록</h2>
         <div class="inline">⚡ 내 반응 속도 <input class="f" data-k="react" maxlength="6" />ms</div>
         <div class="inline">🎚️ 레벨 5 차가 생기면 하고 싶은 일 <input class="f" data-k="lv5" maxlength="20" style="width:40mm" /></div>
       </section>
     </div>
 
-    <section>
+    <section data-part="code">
       <h2><span class="num">4</span> 우리 모둠 알고리즘 <small>위에서부터 검사하는 순서대로</small></h2>
       <div class="blocks">
         <label>① 만약 〈 〉이면<input class="f" data-k="b1" maxlength="24" /></label>
@@ -147,7 +151,7 @@
     </section>
 
     <div class="row2">
-      <section>
+      <section data-part="debate">
         <h2><span class="num">5</span> 윤리 토론</h2>
         <p class="q">사고가 났다면 가장 큰 책임은?</p>
         <div class="opts">
@@ -158,7 +162,7 @@
         <p class="q">내 생각의 이유는?</p>
         <textarea class="f" rows="2" data-k="why" maxlength="80"></textarea>
       </section>
-      <section>
+      <section data-part="career">
         <h2><span class="num">6</span> 직업·진로</h2>
         <p class="q">가장 끌리는 학과는?</p>
         <div class="opts">
@@ -173,7 +177,7 @@
       </section>
     </div>
 
-    <section>
+    <section data-part="making">
       <h2><span class="num">7</span> 만들기 · 디버깅 · 챌린지</h2>
       <div class="check" style="grid-template-columns: repeat(3, 1fr);">
         <label><input type="checkbox" data-k="m1" />회로 연결</label><label><input type="checkbox" data-k="m2" />곡면 몸체</label><label><input type="checkbox" data-k="m3" />바퀴축 ①/②</label>
@@ -188,9 +192,14 @@
       <textarea class="f" rows="2" data-k="fix" maxlength="80"></textarea>
     </section>
 
-    <section>
+    <section data-part="one">
       <h2><span class="num">8</span> 오늘의 엔지니어 한 줄 <small>새로 알게 된 것 · 더 해 보고 싶은 것</small></h2>
       <textarea class="f" rows="2" data-k="one" maxlength="80"></textarea>
+    </section>
+
+    <section data-part="five">
+      <h2><span class="num">9</span> 오늘 수업을 다섯 글자로 <small>느낀 점 · 배운 점 · 하고 싶은 말</small></h2>
+      <input class="f five" data-k="five" maxlength="5" placeholder="다섯 글자" />
     </section>
 
     <div class="foot"><span>자율주행 로봇 엔지니어링</span><span>Copyright (c) Zzang_AA. All rights reserved.</span></div>
@@ -204,6 +213,15 @@
     const TOPICS = ['3D 스캔', '색·글씨', '안개·비', '터널', '지도+위치', '10cm 멈춤', '트럭', '광고판', '하얀 트럭'];
     const quiz = document.getElementById('quiz');
     quiz.innerHTML = TOPICS.map((t, i) => `<label><b>${i + 1}</b>${t}<select data-k="q${i}" aria-label="${i + 1}번 내가 고른 번호"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="ok"><input type="checkbox" data-k="o${i}" aria-label="${i + 1}번 맞음" />맞음</span></label>`).join('');
+    // 학생 화면: ?parts=quiz,concept,… → 선생님이 고른 활동 칸만 보이고 번호를 다시 매김 (one = 한 줄 소감은 늘 보임)
+    (function applyParts() {
+      const q = new URLSearchParams(location.search).get('parts');
+      if (!q) return;
+      const keep = new Set(q.split(',').map((t) => t.trim()).filter(Boolean)); keep.add('one');
+      document.querySelectorAll('section[data-part]').forEach((sec) => { if (!keep.has(sec.dataset.part)) sec.remove(); });
+      document.querySelectorAll('.row2').forEach((r) => { const n = r.querySelectorAll('section').length; if (!n) r.remove(); else if (n === 1) r.classList.add('one-col'); });
+      document.querySelectorAll('section[data-part] h2 .num').forEach((el, i) => { el.textContent = String(i + 1); });
+    })();
     let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
     const fields = () => [...document.querySelectorAll('[data-k]')];
     fields().forEach((el) => {
