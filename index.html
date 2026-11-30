@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.4_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.5_20261130.html
+  [v.5] 실시간 모으기용 학생 페이지: ?view=survey (설문 열기 + '다 했어요') · ?view=five (다섯 글자 보내기) — 선생님 구글 시트(Apps Script)로 보냄, 학생 정보는 보내지 않음
   [v.4] 학생 화면: 주소 ?parts=quiz,concept,… 로 선생님이 고른 활동 칸만 보이고 번호도 1, 2, 3 … 다시 매김(결과지 이미지·PDF도 고른 칸만), 9 다섯 글자 소감 칸 추가
   [v.3] 학반 칸 추가 · 이름 끝 글자를 *로 가려서 이미지 저장·PDF/인쇄·패들렛 공유·파일 이름에 나오게(화면에서는 그대로 보임)
   [v.2] 디지털 활동지: 화면에서 바로 체크·입력(자동 저장) → 🖼 A4 이미지(PNG) 저장 · 📄 PDF/인쇄 · 📌 패들렛에 올리기(공유 시트 또는 이미지 저장 + 패들렛 열기)
@@ -66,6 +67,15 @@
     .quiz .ok { display: flex; align-items: center; gap: .6mm; font-size: 7.5pt; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
     .row2.one-col { grid-template-columns: 1fr; }
+    .live-page { position: fixed; inset: 0; z-index: 50; background: #FAF8F5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
+    .live-page h1 { margin: 0; font-family: var(--font-title, inherit); font-size: clamp(1.8rem, 7vw, 3rem); color: #0F172A; }
+    .live-page p { margin: 0; font-size: 1.1rem; color: #475569; line-height: 1.5; }
+    .live-page .lp-btn { min-width: 240px; min-height: 64px; border-radius: 12px; border: none; font: inherit; font-size: 1.35rem; font-weight: 700; cursor: pointer; }
+    .live-page .lp-main { background: #1E40AF; color: #FFFFFF; }
+    .live-page .lp-done { background: #059669; color: #FFFFFF; }
+    .live-page .lp-btn:disabled { opacity: .55; cursor: default; }
+    .live-page input { width: min(84vw, 360px); font: inherit; font-size: 2.2rem; letter-spacing: .3em; text-align: center; padding: .25em .3em; border: 3px solid #F59E0B; border-radius: 12px; }
+    .live-page .lp-msg { min-height: 1.6em; font-size: 1.15rem; color: #065F46; font-weight: 700; }
     .top { flex-wrap: wrap; row-gap: 2mm; }
     .top h1 { white-space: nowrap; }
     .who span { white-space: nowrap; }
@@ -216,6 +226,46 @@
     const TOPICS = ['3D 스캔', '색·글씨', '안개·비', '터널', '지도+위치', '10cm 멈춤', '트럭', '광고판', '하얀 트럭'];
     const quiz = document.getElementById('quiz');
     quiz.innerHTML = TOPICS.map((t, i) => `<label><b>${i + 1}</b>${t}<select data-k="q${i}" aria-label="${i + 1}번 내가 고른 번호"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="ok"><input type="checkbox" data-k="o${i}" aria-label="${i + 1}번 맞음" />맞음</span></label>`).join('');
+
+    /* v.5 실시간 모으기 학생 페이지: 선생님 덱이 만든 QR(?view=…&live=…&room=…)로 열림 */
+    (function livePage() {
+      const q = new URLSearchParams(location.search), view = q.get('view'), live = q.get('live') || '', room = (q.get('room') || '').slice(0, 20);
+      if (!view || !/^https:\/\/script\.google\.com\//.test(live) || !room) return;
+      let dev = ''; try { dev = localStorage.getItem('zaa_dev') || Math.random().toString(36).slice(2, 10); localStorage.setItem('zaa_dev', dev); } catch (_) { dev = Math.random().toString(36).slice(2, 10); }
+      const send = (type, value) => fetch(live, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ room, type, value, dev }) });
+      const page = document.createElement('div'); page.className = 'live-page';
+      if (view === 'survey') {
+        const form = q.get('form') || '';
+        page.innerHTML = `<h1>오늘 수업 만족도 조사</h1><p>① 설문을 열어 답하고<br>② 제출까지 마치면 '다 했어요'를 눌러 주세요</p>
+          <button type="button" class="lp-btn lp-main" id="lp-open">설문 열기</button>
+          <button type="button" class="lp-btn lp-done" id="lp-done">✓ 다 했어요</button><div class="lp-msg" id="lp-msg"></div>`;
+        document.body.appendChild(page);
+        document.getElementById('lp-open').addEventListener('click', () => { if (/^https:\/\//.test(form)) window.open(form, '_blank', 'noopener'); else alert('설문 주소가 없어요. 선생님께 알려 주세요.'); });
+        const done = document.getElementById('lp-done');
+        done.addEventListener('click', async () => {
+          done.disabled = true;
+          try { await send('done', '1'); document.getElementById('lp-msg').textContent = '고마워요! 선생님 화면에 완료로 표시돼요.'; done.textContent = '✓ 완료했어요'; }
+          catch (_) { done.disabled = false; document.getElementById('lp-msg').textContent = '전송에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+        });
+      } else if (view === 'five') {
+        page.innerHTML = `<h1>오늘 수업을 다섯 글자로!</h1><p>느낀 점 · 배운 점 · 하고 싶은 말<br>이름 없이 글자만 선생님 화면에 모여요</p>
+          <input id="lp-five" maxlength="5" placeholder="다섯 글자" autocomplete="off" />
+          <button type="button" class="lp-btn lp-main" id="lp-send">보내기</button><div class="lp-msg" id="lp-msg"></div>`;
+        document.body.appendChild(page);
+        const inp = document.getElementById('lp-five'), btn = document.getElementById('lp-send'), msg = document.getElementById('lp-msg');
+        let sent = 0;
+        const go = async () => {
+          const t = inp.value.trim().slice(0, 5); if (!t) { inp.focus(); return; }
+          if (sent >= 3) { msg.textContent = '세 번까지 보낼 수 있어요.'; return; }
+          btn.disabled = true;
+          try { await send('five', t); sent++; inp.value = ''; msg.textContent = `보냈어요! 화면을 봐요 (${sent}/3)`; }
+          catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
+          finally { btn.disabled = false; }
+        };
+        btn.addEventListener('click', go);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
+      }
+    })();
     // 학생 화면: ?parts=quiz,concept,… → 선생님이 고른 활동 칸만 보이고 번호를 다시 매김 (one = 한 줄 소감은 늘 보임)
     (function applyParts() {
       const q = new URLSearchParams(location.search).get('parts');
