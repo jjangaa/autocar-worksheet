@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.6_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.7_20261130.html
+  [v.7] 'QR 한 번' 학생 수업 화면: ?c=반이름 으로 한 번 열면 선생님 덱이 보여 주는 장(윤리 토론 투표 · 만족도 · 다섯 글자 · 활동지)으로 저절로 바뀜, 주소만 치면 반 코드 넣는 화면
   [v.6] 윤리 토론 학생 투표 페이지: ?view=vote&q=a (1라운드 책임 3개) · ?view=vote&q=r2 (2라운드 내 차·남의 차) — 다시 누르면 바꿀 수 있고 마지막 고른 것만 셈
   [v.5] 실시간 모으기용 학생 페이지: ?view=survey (설문 열기 + '다 했어요') · ?view=five (다섯 글자 보내기) — 선생님 구글 시트(Apps Script)로 보냄, 학생 정보는 보내지 않음
   [v.4] 학생 화면: 주소 ?parts=quiz,concept,… 로 선생님이 고른 활동 칸만 보이고 번호도 1, 2, 3 … 다시 매김(결과지 이미지·PDF도 고른 칸만), 9 다섯 글자 소감 칸 추가
@@ -88,6 +89,14 @@
     .top h1 { white-space: nowrap; }
     .who span { white-space: nowrap; }
     input.f.five { width: 60mm; font-size: 16pt; letter-spacing: .35em; text-align: center; }
+    .live-page[hidden], section[data-part][hidden], .row2[hidden] { display: none !important; }
+    body.in-class { padding-top: 46px; }
+    .class-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #1E40AF; color: #F8FAFC; font-size: 1rem; font-weight: 700; }
+    .class-bar b { padding: 2px 10px; border-radius: 6px; background: #F8FAFC; color: #1E3A8A; }
+    .class-bar .cb-dot { width: 12px; height: 12px; border-radius: 50%; background: #34D399; flex: none; }
+    .class-bar.off { background: #475569; } .class-bar.off .cb-dot { background: #FBBF24; }
+    .class-bar .cb-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .live-page.in-hub { top: 46px; overflow-y: auto; justify-content: flex-start; padding-top: 32px; }
     .parts-note { margin: 0 0 2mm; font-size: 9pt; color: #1E40AF; }
     .flow3 { display: grid; grid-template-columns: 1fr 4mm 1fr 4mm 1fr; align-items: stretch; gap: 1mm; font-size: 9pt; }
     .flow3 .box { background: var(--tint); border-radius: 2mm; padding: 1.6mm 2mm; display: flex; flex-direction: column; gap: 1mm; }
@@ -115,7 +124,7 @@
     #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #FFFFFF; padding: 12px 18px; border-radius: 12px; font-size: 15px; display: none; z-index: 50; max-width: 92vw; text-align: center; }
     #toast.show { display: block; }
     @media (max-width: 820px) { .sheet { width: 100%; min-height: 0; padding: 14px; } .quiz { grid-template-columns: repeat(5, 1fr); } .row2, .flow3, .blocks { grid-template-columns: 1fr; } .flow3 .arr { display: none; } }
-    @media print { body { background: #FFFFFF; } .tools, .padset, #toast { display: none !important; } .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; height: 277mm; padding: 0; } }
+    @media print { body { background: #FFFFFF; padding-top: 0 !important; } .tools, .padset, #toast, .class-bar, .live-page { display: none !important; } .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; height: 277mm; padding: 0; } }
   </style>
 </head>
 <body>
@@ -235,75 +244,134 @@
     const quiz = document.getElementById('quiz');
     quiz.innerHTML = TOPICS.map((t, i) => `<label><b>${i + 1}</b>${t}<select data-k="q${i}" aria-label="${i + 1}번 내가 고른 번호"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="ok"><input type="checkbox" data-k="o${i}" aria-label="${i + 1}번 맞음" />맞음</span></label>`).join('');
 
-    /* v.5 실시간 모으기 학생 페이지: 선생님 덱이 만든 QR(?view=…&live=…&room=…)로 열림 */
+    /* v.7 실시간 모으기 학생 화면 — QR 한 번(?c=반 이름)으로 열면 선생님 덱이 보여 주는 장을 따라 저절로 바뀜
+       v.5~6 단독 페이지(?view=survey|vote|five&live=…&room=…)도 그대로 동작. 학생 정보는 보내지 않음(방·종류·값·기기 무작위 번호만) */
+    const LIVE_DEFAULT = 'https://script.google.com/macros/s/AKfycbw7C3LnJ3wDb4ra5o506kCAkh9GqedOKVYtZ8IUhdbWH2iefRpfnlDHuYHvgqRPrsDt/exec';
+    const PART_IDS = ['quiz', 'concept', 'warmup', 'code', 'debate', 'career', 'making', 'one', 'five'];
+    // 고른 활동 칸만 보이기(null = 모두) · 번호 1, 2, 3 … 다시 매김 — 지우지 않고 숨겨서 선생님 화면을 따라 다시 바뀔 수 있음
+    function setParts(list) {
+      const keep = list && list.length ? new Set([...list, 'one']) : null;
+      document.querySelectorAll('section[data-part]').forEach((sec) => { sec.hidden = !!keep && !keep.has(sec.dataset.part); });
+      document.querySelectorAll('.row2').forEach((r) => { const n = r.querySelectorAll('section[data-part]:not([hidden])').length; r.hidden = !n; r.classList.toggle('one-col', n === 1); });
+      document.querySelectorAll('section[data-part]:not([hidden]) h2 .num').forEach((el, i) => { el.textContent = String(i + 1); });
+    }
+    const cleanParts = (arr) => (Array.isArray(arr) ? arr : String(arr || '').split(',')).map((t) => String(t).trim()).filter((t) => PART_IDS.includes(t));
     (function livePage() {
-      const q = new URLSearchParams(location.search), view = q.get('view'), live = q.get('live') || '', room = (q.get('room') || '').slice(0, 20);
-      if (!view || !/^https:\/\/script\.google\.com\//.test(live) || !room) return;
+      const Q = new URLSearchParams(location.search);
+      const okLive = (u) => /^https:\/\/script\.google\.com\//.test(u || '');
+      const live = okLive(Q.get('live')) ? Q.get('live') : LIVE_DEFAULT;
+      const room = (Q.get('c') || Q.get('room') || '').trim().slice(0, 20);
+      const view = Q.get('view') || (Q.has('c') ? 'class' : '');
+      const urlParts = cleanParts(Q.get('parts'));
+      if (urlParts.length) setParts(urlParts);
+      if (!view) return;
       let dev = ''; try { dev = localStorage.getItem('zaa_dev') || Math.random().toString(36).slice(2, 10); localStorage.setItem('zaa_dev', dev); } catch (_) { dev = Math.random().toString(36).slice(2, 10); }
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const mem = { get(k) { try { return JSON.parse(localStorage.getItem('zaa_lv_' + k) || 'null'); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem('zaa_lv_' + k, JSON.stringify(v)); } catch (_) {} } };
       const send = (type, value) => fetch(live, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ room, type, value, dev }) });
-      const page = document.createElement('div'); page.className = 'live-page';
-      if (view === 'survey') {
-        const form = q.get('form') || '';
-        page.innerHTML = `<h1>오늘 수업 만족도 조사</h1><p>① 설문을 열어 답하고<br>② 제출까지 마치면 '다 했어요'를 눌러 주세요</p>
-          <button type="button" class="lp-btn lp-main" id="lp-open">설문 열기</button>
-          <button type="button" class="lp-btn lp-done" id="lp-done">✓ 다 했어요</button><div class="lp-msg" id="lp-msg"></div>`;
+      const VOTE_QS = {
+        a: [{ g: 'a', t: '사고가 났다면 가장 큰 책임은 누구에게?', o: [['1. 자동차 제작사', '안전 장치를 완벽히 못 만든 책임'], ['2. 탑승자(운전자)', '돌발 상황에서 개입하지 못한 책임'], ['3. AI 알고리즘 개발자', '판단 기준을 코딩한 엔지니어 책임']] }],
+        r2: [{ g: 'm', t: '내가 타고 있는 자율주행차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] },
+             { g: 'o', t: '도로 위 다른 사람들의 차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] }]
+      };
+      // 화면 하나 그리기: survey · vote · five (opt.since가 같으면 고른 것·보낸 횟수를 기억)
+      function render(page, v, opt) {
+        const tag = `${room}_${v}_${opt.q || ''}_${opt.since || 0}`;
+        if (v === 'survey') {
+          const form = /^https:\/\//.test(opt.form || '') ? opt.form : '';
+          const did = mem.get(tag + '_done');
+          page.innerHTML = `<h1>오늘 수업 만족도 조사</h1><p>① 설문을 열어 답하고<br>② 제출까지 마치면 '다 했어요'를 눌러 주세요</p>
+            <button type="button" class="lp-btn lp-main" id="lp-open">설문 열기</button>
+            <button type="button" class="lp-btn lp-done" id="lp-done"${did ? ' disabled' : ''}>${did ? '✓ 완료했어요' : '✓ 다 했어요'}</button><div class="lp-msg" id="lp-msg">${did ? '고마워요! 선생님 화면에 완료로 표시돼요.' : ''}</div>`;
+          page.querySelector('#lp-open').addEventListener('click', () => { if (form) window.open(form, '_blank', 'noopener'); else alert('설문 주소가 아직 없어요. 선생님께 알려 주세요.'); });
+          const done = page.querySelector('#lp-done');
+          done.addEventListener('click', async () => {
+            done.disabled = true;
+            try { await send('done', '1'); mem.set(tag + '_done', 1); page.querySelector('#lp-msg').textContent = '고마워요! 선생님 화면에 완료로 표시돼요.'; done.textContent = '✓ 완료했어요'; }
+            catch (_) { done.disabled = false; page.querySelector('#lp-msg').textContent = '전송에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
+          });
+        } else if (v === 'vote') {
+          const qs = VOTE_QS[opt.q] || VOTE_QS.a, picked = mem.get(tag + '_pick') || {};
+          page.innerHTML = `<h1>윤리 토론 투표</h1><p>하나를 눌러 투표해요 · 다시 누르면 바꿀 수 있어요<br>이름 없이 선생님 화면에 모여요</p>` +
+            qs.map((x) => `<div class="lp-q"><h2>${x.t}</h2><div class="lp-opts">${x.o.map((o, i) => `<button type="button" class="lp-opt${picked[x.g] === x.g + i ? ' picked' : ''}" data-v="${x.g}${i}"><span>${o[0]}</span><small>${o[1]}</small></button>`).join('')}</div></div>`).join('') +
+            `<div class="lp-msg" id="lp-msg"></div>`;
+          const msg = page.querySelector('#lp-msg');
+          page.querySelectorAll('.lp-opt').forEach((b) => b.addEventListener('click', async () => {
+            const val = b.dataset.v, grp = b.closest('.lp-opts');
+            grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = true; });
+            try {
+              await send('vote', val);
+              grp.querySelectorAll('.lp-opt').forEach((x) => x.classList.toggle('picked', x === b));
+              picked[val.charAt(0)] = val; mem.set(tag + '_pick', picked);
+              msg.textContent = `투표했어요: ${b.querySelector('span').textContent} · 화면을 봐요!`;
+            } catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
+            finally { setTimeout(() => grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = false; }), 1200); }
+          }));
+        } else if (v === 'five') {
+          let sent = mem.get(tag + '_sent') || 0;
+          page.innerHTML = `<h1>오늘 수업을 다섯 글자로!</h1><p>느낀 점 · 배운 점 · 하고 싶은 말<br>이름 없이 글자만 선생님 화면에 모여요</p>
+            <input id="lp-five" maxlength="5" placeholder="다섯 글자" autocomplete="off" />
+            <button type="button" class="lp-btn lp-main" id="lp-send">보내기</button><div class="lp-msg" id="lp-msg">${sent ? `보냈어요 (${sent}/3)` : ''}</div>`;
+          const inp = page.querySelector('#lp-five'), btn = page.querySelector('#lp-send'), msg = page.querySelector('#lp-msg');
+          const go = async () => {
+            const t = inp.value.trim().slice(0, 5); if (!t) { inp.focus(); return; }
+            if (sent >= 3) { msg.textContent = '세 번까지 보낼 수 있어요.'; return; }
+            btn.disabled = true;
+            try { await send('five', t); sent++; mem.set(tag + '_sent', sent); inp.value = ''; msg.textContent = `보냈어요! 화면을 봐요 (${sent}/3)`; }
+            catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
+            finally { btn.disabled = false; }
+          };
+          btn.addEventListener('click', go);
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
+        }
+      }
+      // 반 코드 넣는 화면 (주소만 치고 들어온 학생)
+      function codePage() {
+        const page = document.createElement('div'); page.className = 'live-page';
+        page.innerHTML = `<h1>수업 들어가기</h1><p>선생님이 알려 준 <b>반 코드</b>를 넣어 주세요</p>
+          <input id="lp-code" maxlength="20" placeholder="예: 6-2" autocomplete="off" style="letter-spacing:.08em" />
+          <button type="button" class="lp-btn lp-main" id="lp-go">들어가기</button>`;
         document.body.appendChild(page);
-        document.getElementById('lp-open').addEventListener('click', () => { if (/^https:\/\//.test(form)) window.open(form, '_blank', 'noopener'); else alert('설문 주소가 없어요. 선생님께 알려 주세요.'); });
-        const done = document.getElementById('lp-done');
-        done.addEventListener('click', async () => {
-          done.disabled = true;
-          try { await send('done', '1'); document.getElementById('lp-msg').textContent = '고마워요! 선생님 화면에 완료로 표시돼요.'; done.textContent = '✓ 완료했어요'; }
-          catch (_) { done.disabled = false; document.getElementById('lp-msg').textContent = '전송에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
-        });
-      } else if (view === 'vote') {
-        const QS = {
-          a: [{ g: 'a', t: '사고가 났다면 가장 큰 책임은 누구에게?', o: [['1. 자동차 제작사', '안전 장치를 완벽히 못 만든 책임'], ['2. 탑승자(운전자)', '돌발 상황에서 개입하지 못한 책임'], ['3. AI 알고리즘 개발자', '판단 기준을 코딩한 엔지니어 책임']] }],
-          r2: [{ g: 'm', t: '내가 타고 있는 자율주행차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] },
-               { g: 'o', t: '도로 위 다른 사람들의 차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] }]
-        };
-        const qs = QS[q.get('q')] || QS.a;
-        page.innerHTML = `<h1>윤리 토론 투표</h1><p>하나를 눌러 투표해요 · 다시 누르면 바꿀 수 있어요<br>이름 없이 선생님 화면에 모여요</p>` +
-          qs.map((x) => `<div class="lp-q"><h2>${x.t}</h2><div class="lp-opts">${x.o.map((o, i) => `<button type="button" class="lp-opt" data-v="${x.g}${i}"><span>${o[0]}</span><small>${o[1]}</small></button>`).join('')}</div></div>`).join('') +
-          `<div class="lp-msg" id="lp-msg"></div>`;
-        document.body.appendChild(page);
-        const msg = document.getElementById('lp-msg');
-        page.querySelectorAll('.lp-opt').forEach((b) => b.addEventListener('click', async () => {
-          const v = b.dataset.v, grp = b.closest('.lp-opts');
-          grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = true; });
-          try {
-            await send('vote', v);
-            grp.querySelectorAll('.lp-opt').forEach((x) => x.classList.toggle('picked', x === b));
-            msg.textContent = `투표했어요: ${b.querySelector('span').textContent} · 화면을 봐요!`;
-          } catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
-          finally { setTimeout(() => grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = false; }), 1200); }
-        }));
-      } else if (view === 'five') {
-        page.innerHTML = `<h1>오늘 수업을 다섯 글자로!</h1><p>느낀 점 · 배운 점 · 하고 싶은 말<br>이름 없이 글자만 선생님 화면에 모여요</p>
-          <input id="lp-five" maxlength="5" placeholder="다섯 글자" autocomplete="off" />
-          <button type="button" class="lp-btn lp-main" id="lp-send">보내기</button><div class="lp-msg" id="lp-msg"></div>`;
-        document.body.appendChild(page);
-        const inp = document.getElementById('lp-five'), btn = document.getElementById('lp-send'), msg = document.getElementById('lp-msg');
-        let sent = 0;
-        const go = async () => {
-          const t = inp.value.trim().slice(0, 5); if (!t) { inp.focus(); return; }
-          if (sent >= 3) { msg.textContent = '세 번까지 보낼 수 있어요.'; return; }
-          btn.disabled = true;
-          try { await send('five', t); sent++; inp.value = ''; msg.textContent = `보냈어요! 화면을 봐요 (${sent}/3)`; }
-          catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
-          finally { btn.disabled = false; }
-        };
-        btn.addEventListener('click', go);
+        const inp = page.querySelector('#lp-code');
+        const go = () => { const c = inp.value.trim().slice(0, 20); if (!c) { inp.focus(); return; } const p = new URLSearchParams(location.search); p.delete('view'); p.set('c', c); location.search = p.toString(); };
+        page.querySelector('#lp-go').addEventListener('click', go);
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
       }
-    })();
-    // 학생 화면: ?parts=quiz,concept,… → 선생님이 고른 활동 칸만 보이고 번호를 다시 매김 (one = 한 줄 소감은 늘 보임)
-    (function applyParts() {
-      const q = new URLSearchParams(location.search).get('parts');
-      if (!q) return;
-      const keep = new Set(q.split(',').map((t) => t.trim()).filter(Boolean)); keep.add('one');
-      document.querySelectorAll('section[data-part]').forEach((sec) => { if (!keep.has(sec.dataset.part)) sec.remove(); });
-      document.querySelectorAll('.row2').forEach((r) => { const n = r.querySelectorAll('section').length; if (!n) r.remove(); else if (n === 1) r.classList.add('one-col'); });
-      document.querySelectorAll('section[data-part] h2 .num').forEach((el, i) => { el.textContent = String(i + 1); });
+      // 수업 화면: 선생님 덱의 지금 장을 몇 초마다 물어봐서 따라감
+      function startHub() {
+        document.body.classList.add('in-class');
+        const bar = document.createElement('div'); bar.className = 'class-bar'; bar.setAttribute('role', 'status');
+        bar.innerHTML = `<span class="cb-dot" aria-hidden="true"></span><b>${esc(room)}</b><span class="cb-msg">수업에 연결하는 중…</span>`;
+        document.body.appendChild(bar);
+        const cbMsg = bar.querySelector('.cb-msg');
+        const page = document.createElement('div'); page.className = 'live-page in-hub'; page.hidden = true; document.body.appendChild(page);
+        let lastSig = null, fails = 0;
+        const apply = (d) => {
+          let s = d && d.stage && typeof d.stage === 'object' ? d.stage : null;
+          if (s && d.t && Date.now() - d.t > 4 * 3600e3) s = null;      // 4시간 넘은 옛 장은 무시
+          const v = s && ['vote', 'survey', 'five'].includes(s.s) ? s.s : 'sheet';
+          const opt = { q: s && s.q === 'r2' ? 'r2' : 'a', since: s ? Number(s.since) || 0 : 0, form: s && typeof s.form === 'string' ? s.form : '', parts: cleanParts(s && s.parts) };
+          const sig = JSON.stringify([v, v === 'sheet' ? opt.parts : opt]);
+          cbMsg.textContent = v === 'sheet' ? '활동지를 써요 · 선생님 화면을 따라가요' : v === 'vote' ? '지금은 투표 시간!' : v === 'survey' ? '지금은 만족도 조사' : '지금은 다섯 글자 소감';
+          if (sig === lastSig) return; lastSig = sig;
+          if (v === 'sheet') { page.hidden = true; page.innerHTML = ''; setParts(opt.parts.length ? opt.parts : (urlParts.length ? urlParts : null)); }
+          else { render(page, v, opt); page.hidden = false; page.scrollTop = 0; }
+        };
+        const poll = async () => {
+          if (!document.hidden) {
+            try {
+              const r = await fetch(`${live}?room=${encodeURIComponent(room)}&type=stage&t=${Date.now()}`, { cache: 'no-store' });
+              apply(await r.json()); fails = 0; bar.classList.remove('off');
+            } catch (_) { if (++fails >= 2) { bar.classList.add('off'); cbMsg.textContent = '연결을 다시 찾는 중… 활동지는 그대로 쓸 수 있어요'; } }
+          }
+          setTimeout(poll, 4000 + Math.random() * 1500);
+        };
+        poll();
+      }
+      if (view === 'class') { if (room) startHub(); else codePage(); return; }
+      if (!room || !['survey', 'vote', 'five'].includes(view)) return;
+      const page = document.createElement('div'); page.className = 'live-page'; document.body.appendChild(page);
+      render(page, view, { q: Q.get('q') === 'r2' ? 'r2' : 'a', form: Q.get('form') || '', since: 0 });
     })();
     let data = {}; try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
     const fields = () => [...document.querySelectorAll('[data-k]')];
