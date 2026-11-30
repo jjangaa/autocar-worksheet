@@ -2,7 +2,8 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.5_20261130.html
+  File: 자율주행 엔지니어링 활동지_v.6_20261130.html
+  [v.6] 윤리 토론 학생 투표 페이지: ?view=vote&q=a (1라운드 책임 3개) · ?view=vote&q=r2 (2라운드 내 차·남의 차) — 다시 누르면 바꿀 수 있고 마지막 고른 것만 셈
   [v.5] 실시간 모으기용 학생 페이지: ?view=survey (설문 열기 + '다 했어요') · ?view=five (다섯 글자 보내기) — 선생님 구글 시트(Apps Script)로 보냄, 학생 정보는 보내지 않음
   [v.4] 학생 화면: 주소 ?parts=quiz,concept,… 로 선생님이 고른 활동 칸만 보이고 번호도 1, 2, 3 … 다시 매김(결과지 이미지·PDF도 고른 칸만), 9 다섯 글자 소감 칸 추가
   [v.3] 학반 칸 추가 · 이름 끝 글자를 *로 가려서 이미지 저장·PDF/인쇄·패들렛 공유·파일 이름에 나오게(화면에서는 그대로 보임)
@@ -69,13 +70,20 @@
     .row2.one-col { grid-template-columns: 1fr; }
     .live-page { position: fixed; inset: 0; z-index: 50; background: #FAF8F5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
     .live-page h1 { margin: 0; font-family: var(--font-title, inherit); font-size: clamp(1.8rem, 7vw, 3rem); color: #0F172A; }
-    .live-page p { margin: 0; font-size: 1.1rem; color: #475569; line-height: 1.5; }
+    .live-page p { margin: 0; font-size: 1.1rem; color: #475569; line-height: 1.5; word-break: keep-all; }
     .live-page .lp-btn { min-width: 240px; min-height: 64px; border-radius: 12px; border: none; font: inherit; font-size: 1.35rem; font-weight: 700; cursor: pointer; }
     .live-page .lp-main { background: #1E40AF; color: #FFFFFF; }
     .live-page .lp-done { background: #059669; color: #FFFFFF; }
     .live-page .lp-btn:disabled { opacity: .55; cursor: default; }
     .live-page input { width: min(84vw, 360px); font: inherit; font-size: 2.2rem; letter-spacing: .3em; text-align: center; padding: .25em .3em; border: 3px solid #F59E0B; border-radius: 12px; }
     .live-page .lp-msg { min-height: 1.6em; font-size: 1.15rem; color: #065F46; font-weight: 700; }
+    .live-page .lp-q { width: min(92vw, 520px); display: flex; flex-direction: column; gap: 10px; }
+    .live-page .lp-q h2 { margin: 6px 0 0; font-size: 1.3rem; color: #1E3A8A; }
+    .live-page .lp-opts { display: grid; gap: 10px; }
+    .live-page .lp-opt { min-height: 60px; border-radius: 12px; border: 3px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer; padding: 8px 12px; }
+    .live-page .lp-opt small { display: block; font-size: .9rem; color: #475569; font-weight: 700; }
+    .live-page .lp-opt.picked { border-color: #1E40AF; background: #EFF6FF; color: #1E3A8A; }
+    .live-page .lp-opt:disabled { opacity: .6; cursor: default; }
     .top { flex-wrap: wrap; row-gap: 2mm; }
     .top h1 { white-space: nowrap; }
     .who span { white-space: nowrap; }
@@ -247,6 +255,28 @@
           try { await send('done', '1'); document.getElementById('lp-msg').textContent = '고마워요! 선생님 화면에 완료로 표시돼요.'; done.textContent = '✓ 완료했어요'; }
           catch (_) { done.disabled = false; document.getElementById('lp-msg').textContent = '전송에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'; }
         });
+      } else if (view === 'vote') {
+        const QS = {
+          a: [{ g: 'a', t: '사고가 났다면 가장 큰 책임은 누구에게?', o: [['1. 자동차 제작사', '안전 장치를 완벽히 못 만든 책임'], ['2. 탑승자(운전자)', '돌발 상황에서 개입하지 못한 책임'], ['3. AI 알고리즘 개발자', '판단 기준을 코딩한 엔지니어 책임']] }],
+          r2: [{ g: 'm', t: '내가 타고 있는 자율주행차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] },
+               { g: 'o', t: '도로 위 다른 사람들의 차는?', o: [['안전 거북이', '천천히, 안전하게'], ['스피드 치타', '빠르게, 시간 아끼기']] }]
+        };
+        const qs = QS[q.get('q')] || QS.a;
+        page.innerHTML = `<h1>윤리 토론 투표</h1><p>하나를 눌러 투표해요 · 다시 누르면 바꿀 수 있어요<br>이름 없이 선생님 화면에 모여요</p>` +
+          qs.map((x) => `<div class="lp-q"><h2>${x.t}</h2><div class="lp-opts">${x.o.map((o, i) => `<button type="button" class="lp-opt" data-v="${x.g}${i}"><span>${o[0]}</span><small>${o[1]}</small></button>`).join('')}</div></div>`).join('') +
+          `<div class="lp-msg" id="lp-msg"></div>`;
+        document.body.appendChild(page);
+        const msg = document.getElementById('lp-msg');
+        page.querySelectorAll('.lp-opt').forEach((b) => b.addEventListener('click', async () => {
+          const v = b.dataset.v, grp = b.closest('.lp-opts');
+          grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = true; });
+          try {
+            await send('vote', v);
+            grp.querySelectorAll('.lp-opt').forEach((x) => x.classList.toggle('picked', x === b));
+            msg.textContent = `투표했어요: ${b.querySelector('span').textContent} · 화면을 봐요!`;
+          } catch (_) { msg.textContent = '전송에 실패했어요. 다시 눌러 주세요.'; }
+          finally { setTimeout(() => grp.querySelectorAll('.lp-opt').forEach((x) => { x.disabled = false; }), 1200); }
+        }));
       } else if (view === 'five') {
         page.innerHTML = `<h1>오늘 수업을 다섯 글자로!</h1><p>느낀 점 · 배운 점 · 하고 싶은 말<br>이름 없이 글자만 선생님 화면에 모여요</p>
           <input id="lp-five" maxlength="5" placeholder="다섯 글자" autocomplete="off" />
