@@ -2,7 +2,9 @@
 <!--
   Copyright (c) Zzang_AA. All rights reserved.
   Made with: Claude Code · zzangaa-classroom-slides v.5.9 · 2026-11-30
-  File: 자율주행 엔지니어링 활동지_v.12_20261201.html
+  File: 자율주행 엔지니어링 활동지_v.13_20261201.html
+  [v.13] 함께 하는 활동 5개: 선생님 덱이 초음파 계산 퀴즈 · 코딩 게임 스테이지 1·2 · 라인 트레이서 · 장애물 감지 장에 오면
+        학생 기기에도 같은 활동(학생용 축소판, 큰 터치 버튼)이 뜸 → 결과는 활동지 '함께 한 활동 기록' 칸에 저절로 적힘
   [v.12] 학교 동시 접속 대비: 연결이 실패하면 묻는 간격을 늘렸다가(최대 15초) 다시 줄임, 화면을 다시 보면 바로 한 번 물어봄
   [v.11] '레벨 5 차가 생기면 하고 싶은 일' 칸을 상자 끝까지 늘리고 글자 수(20자 이내) 안내 + 남은 글자 수 표시
   [v.10] 첫 인사 화면이 선생님 덱의 반 이름을 받은 뒤에 떠서 학교·학년·반이 미리 채워짐(인터넷이 느릴 때 빈칸으로 뜨던 문제)
@@ -159,8 +161,59 @@
     .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--sub); }
     #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #FFFFFF; padding: 12px 18px; border-radius: 12px; font-size: 15px; display: none; z-index: 50; max-width: 92vw; text-align: center; }
     #toast.show { display: block; }
-    @media (max-width: 820px) { .sheet { width: 100%; min-height: 0; padding: 14px; } .quiz { grid-template-columns: repeat(5, 1fr); } .row2, .flow3, .blocks { grid-template-columns: 1fr; } .flow3 .arr { display: none; } }
-    @media print { body { background: #FFFFFF; padding-top: 0 !important; } .tools, .padset, #toast, .class-bar, .live-page, .gate, .rx, .mini-btn { display: none !important; } .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; height: 277mm; padding: 0; } }
+    /* v.13 함께 한 활동 기록 칸 + 학생용 활동 화면 */
+    .labrec { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5mm; }
+    .labrec label { border: .3mm solid #BFDBFE; background: var(--tint); border-radius: 1.6mm; padding: 1mm 1.4mm; display: flex; flex-direction: column; gap: .6mm; font-size: 8pt; color: var(--navy); }
+    .labrec input.f { width: 100%; font-size: 8.6pt; background: #FFFFFF; border-radius: 1mm; padding: .6mm 1mm; }
+    .act { width: min(94vw, 540px); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+    .act p { margin: 0; }
+    .act .a-q { font-size: 1.2rem; color: #0F172A; line-height: 1.5; word-break: keep-all; }
+    .act .a-btn { min-height: 56px; border-radius: 12px; border: none; background: #1E40AF; color: #FFFFFF; font: inherit; font-size: 1.25rem; cursor: pointer; padding: 6px 14px; }
+    .act .a-btn.ghost { background: #FFFFFF; color: #1E3A8A; border: 2px solid #93C5FD; }
+    .act .a-btn:disabled { opacity: .5; cursor: default; }
+    .act .a-row { display: flex; gap: 10px; } .act .a-row > * { flex: 1; }
+    .act .a-msg { min-height: 1.6em; font-size: 1.15rem; color: #1E3A8A; line-height: 1.45; word-break: keep-all; }
+    .act .a-msg.good { color: #065F46; } .act .a-msg.bad { color: #BE123C; }
+    .act .a-note { font-size: .95rem; color: #475569; word-break: keep-all; }
+    .act .a-ex { padding: 10px 12px; border-radius: 12px; background: #EFF6FF; color: #1E293B; font-size: 1.05rem; line-height: 1.5; text-align: left; word-break: keep-all; }
+    .cg-board { display: grid; gap: 3px; width: min(92vw, 400px); aspect-ratio: 1; margin: 0 auto; padding: 4px; background: #CBD5E1; border-radius: 12px; }
+    .cg-cell { background: #FFFFFF; border-radius: 5px; display: grid; place-items: center; }
+    .cg-cell.visited { background: #DBEAFE; }
+    .cg-cell.wall { background: #334155; } .cg-cell.guest { background: #F59E0B; } .cg-cell.goal { background: #D1FAE5; }
+    .cg-cell svg { width: 74%; height: 74%; }
+    .cg-legend { display: flex; justify-content: center; gap: 14px; font-size: .9rem; color: #475569; flex-wrap: wrap; }
+    .cg-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .cg-pal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cg-blk { min-height: 52px; border-radius: 10px; border: 2px solid #93C5FD; background: #EFF6FF; color: #1E3A8A; font: inherit; font-size: 1rem; line-height: 1.3; cursor: pointer; padding: 4px 8px; word-break: keep-all; }
+    .cg-blk.sensor { border-color: #F59E0B; background: #FFFBEB; color: #92400E; }
+    .cg-prog { display: flex; flex-direction: column; gap: 6px; min-height: 56px; padding: 8px; border: 2px dashed #93C5FD; border-radius: 12px; background: #FFFFFF; }
+    .cg-prog .empty { color: #475569; font-size: 1rem; padding: 8px; }
+    .cg-line { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: #EFF6FF; text-align: left; font-size: 1rem; }
+    .cg-line.sensor { background: #FFFBEB; color: #92400E; } .cg-line.on { outline: 3px solid #1E40AF; }
+    .cg-line span { flex: 1; word-break: keep-all; }
+    .cg-line button { width: 44px; height: 44px; border-radius: 8px; border: 1.5px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 1rem; cursor: pointer; flex: none; }
+    .lt-cv { width: 100%; height: auto; border-radius: 12px; border: 1px solid #E2E8F0; background: #FAF8F5; }
+    .lt-rule { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #E2E8F0; }
+    .lt-rule b { font-size: 1rem; color: #0F172A; text-align: left; }
+    .lt-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .lt-seg button { min-height: 48px; border-radius: 8px; border: 2px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 1rem; cursor: pointer; color: #0F172A; }
+    .lt-seg button.on { border-color: #1E40AF; background: #1E40AF; color: #FFFFFF; }
+    .lt-dot { display: inline-block; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #0F172A; vertical-align: -2px; }
+    .lt-dot.k { background: #0F172A; } .lt-dot.w { background: #FFFFFF; }
+    .ob-track { position: relative; height: 110px; border-radius: 14px; background: #F1F5F9; border: 1px solid #E2E8F0; overflow: hidden; }
+    .ob-track .ln { position: absolute; left: 0; right: 0; top: 50%; border-top: 3px dashed #CBD5E1; }
+    .ob-track .wall { position: absolute; right: 2%; top: 8%; bottom: 8%; width: 9%; border-radius: 6px; background: #1E3A8A; color: #F8FAFC; display: grid; place-items: center; font-size: .95rem; }
+    .ob-track .bot { position: absolute; left: 2%; top: 50%; width: 15%; height: 54px; transform: translateY(-50%); }
+    .ob-track .bot svg { width: 100%; height: 100%; }
+    .ob-track .boom { position: absolute; right: 12%; top: 50%; transform: translateY(-50%); padding: 4px 10px; border-radius: 8px; background: #FFF1F2; color: #BE123C; border: 2px solid #E11D48; font-size: 1.1rem; }
+    .ob-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ob-kpi div { padding: 8px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #E2E8F0; font-size: .95rem; color: #475569; }
+    .ob-kpi b { display: block; font-family: var(--font-title); font-size: 2rem; color: #1E3A8A; }
+    .ob-set { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center; }
+    .ob-set input[type="range"] { width: 100%; height: 40px; accent-color: #1E40AF; }
+    @media screen and (max-width: 820px) { .labrec { grid-template-columns: 1fr 1fr; } }
+    @media screen and (max-width: 820px) { .sheet { width: 100%; min-height: 0; padding: 14px; } .quiz { grid-template-columns: repeat(5, 1fr); } .row2, .flow3, .blocks { grid-template-columns: 1fr; } .flow3 .arr { display: none; } }
+    @media print { body { background: #FFFFFF; padding-top: 0 !important; } .tools, .padset, #toast, .class-bar, .live-page, .gate, .rx, .mini-btn { display: none !important; } .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; height: auto; padding: 0; zoom: var(--pz, 1); } }
   </style>
 </head>
 <body>
@@ -208,6 +261,17 @@
         <label>① 만약<select data-k="b1c" aria-label="1번 조건"><option value="">조건 고르기</option><option>앞이 막혔으면</option><option>앞이 비었으면</option><option>왼쪽이 비었으면</option><option>오른쪽이 비었으면</option><option>손님이 있으면</option><option>거리가 10cm보다 가까우면</option></select><span class="bl-row"><span>→</span><select data-k="b1a" aria-label="1번 동작"><option value="">동작 고르기</option><option>앞으로 가기</option><option>왼쪽으로 돌기</option><option>오른쪽으로 돌기</option><option>뒤로 가기</option><option>멈추기</option><option>서빙하기</option></select></span></label>
         <label>② 아니고 만약<select data-k="b2c" aria-label="2번 조건"><option value="">조건 고르기</option><option>앞이 막혔으면</option><option>앞이 비었으면</option><option>왼쪽이 비었으면</option><option>오른쪽이 비었으면</option><option>손님이 있으면</option><option>거리가 10cm보다 가까우면</option></select><span class="bl-row"><span>→</span><select data-k="b2a" aria-label="2번 동작"><option value="">동작 고르기</option><option>앞으로 가기</option><option>왼쪽으로 돌기</option><option>오른쪽으로 돌기</option><option>뒤로 가기</option><option>멈추기</option><option>서빙하기</option></select></span></label>
         <label>③ 둘 다 아니면<span class="bl-row"><span>→</span><select data-k="b3a" aria-label="3번 동작"><option value="">동작 고르기</option><option>앞으로 가기</option><option>왼쪽으로 돌기</option><option>오른쪽으로 돌기</option><option>뒤로 가기</option><option>멈추기</option><option>서빙하기</option></select></span></label>
+      </div>
+    </section>
+
+    <section data-part="lab">
+      <h2><span class="num">5</span> 함께 한 활동 기록 <small>선생님 화면을 따라 내 기기에서 한 결과가 저절로 적혀요</small></h2>
+      <div class="labrec">
+        <label>초음파 거리 계산<input class="f" data-k="act_calc" readonly /></label>
+        <label>코딩 게임 스테이지 1<input class="f" data-k="act_c1" readonly /></label>
+        <label>코딩 게임 스테이지 2<input class="f" data-k="act_c2" readonly /></label>
+        <label>라인 트레이서<input class="f" data-k="act_sim" readonly /></label>
+        <label>장애물 멈춤 기준<input class="f" data-k="act_obs" readonly /></label>
       </div>
     </section>
 
@@ -293,13 +357,236 @@
     // 활동지 칸에 값 넣기(자동 저장 이벤트까지)
     window.wsSet = (k, v) => { const el = document.querySelector(`[data-k="${k}"]`); if (!el) return; el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input')); };
     window.wsGet = (k) => { const el = document.querySelector(`[data-k="${k}"]`); return el ? el.value : ''; };
-    const PART_IDS = ['quiz', 'concept', 'warmup', 'code', 'debate', 'career', 'making', 'one', 'five'];
+    const PART_IDS = ['quiz', 'concept', 'warmup', 'code', 'lab', 'debate', 'career', 'making', 'one', 'five'];
+    const ACT_KEYS = ['act_calc', 'act_c1', 'act_c2', 'act_sim', 'act_obs'];
     // 고른 활동 칸만 보이기(null = 모두) · 번호 1, 2, 3 … 다시 매김 — 지우지 않고 숨겨서 선생님 화면을 따라 다시 바뀔 수 있음
     function setParts(list) {
       const keep = list && list.length ? new Set([...list, 'one']) : null;
+      // v.13 함께 한 활동 기록: 코딩 파트를 켰거나 이미 기록이 있으면 보임
+      if (keep && (keep.has('code') || ACT_KEYS.some((k) => window.wsGet(k)))) keep.add('lab');
       document.querySelectorAll('section[data-part]').forEach((sec) => { sec.hidden = !!keep && !keep.has(sec.dataset.part); });
       document.querySelectorAll('.row2').forEach((r) => { const n = r.querySelectorAll('section[data-part]:not([hidden])').length; r.hidden = !n; r.classList.toggle('one-col', n === 1); });
       document.querySelectorAll('section[data-part]:not([hidden]) h2 .num').forEach((el, i) => { el.textContent = String(i + 1); });
+    }
+    /* ===== v.13 함께 하는 활동 (선생님 덱의 그 장에서만, 학생용 축소판) =====
+       정답·격자·규칙 데이터는 덱 v.21과 같음. 결과는 활동지 '함께 한 활동 기록' 칸에 저절로, 진행 중이던 값은 이 기기에 기억 */
+    const ACT_NAMES = { calc: '초음파 거리 계산', c1: '코딩 게임 스테이지 1', c2: '코딩 게임 스테이지 2', sim: '라인 트레이서', obs: '장애물 감지' };
+    let ACT_GEN = 0;
+    const actMem = {
+      all() { try { return JSON.parse(localStorage.getItem('zaa_autocar_act') || '{}'); } catch (_) { return {}; } },
+      get(id) { return this.all()[id] || {}; },
+      set(id, v) { const a = this.all(); a[id] = Object.assign(a[id] || {}, v); try { localStorage.setItem('zaa_autocar_act', JSON.stringify(a)); } catch (_) {} }
+    };
+    const actSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ACT_CALC = { q: '초음파가 <b>0.002초</b> 만에 돌아왔어요.<br>장애물까지 거리는? (소리 속도 340m/s)', o: ['3.4cm', '34cm', '68cm', '340cm'], a: 1,
+      e: '340×0.002=0.68m는 <b>왕복</b> 거리! ÷2 하면 <b>34cm</b>. ÷2를 잊으면 68cm 함정이에요.' };
+    // 코딩 게임 (덱 levels[0]·[1]과 같은 격자·블록 수)
+    const CG_LV = {
+      c1: { name: '스테이지 1 · 기초 회피', size: 6, max: 2, start: { r: 5, c: 0, dir: 0 }, goal: { r: 2, c: 3 }, base: [[5, 2]], cand: null,
+        tip: '벽 앞에서 로봇이 어느 쪽으로 돌면 좋을지 생각해 봐요.' },
+      c2: { name: '스테이지 2 · 좌수법 + 손님', size: 6, max: 3, start: { r: 5, c: 0, dir: 0 }, goal: { r: 2, c: 3 }, base: [[5, 2], [4, 2], [3, 2], [2, 2], [2, 1], [1, 1]], cand: [[1, 5], [2, 5], [3, 5], [4, 5], [0, 3], [0, 4]],
+        tip: '왼손을 벽에 대고 걷는다고 생각해 봐요. 위에 있는 블록부터 먼저 검사해요.' }
+    };
+    const CG_BLK = {
+      IF_RIGHT_OPEN_TURN: { s: 1, t: '만약 〈오른쪽이 비었는가?〉 → 우회전+직진' },
+      IF_LEFT_OPEN_TURN: { s: 1, t: '만약 〈왼쪽이 비었는가?〉 → 좌회전+직진' },
+      IF_FRONT_BLOCKED_RIGHT: { s: 1, t: '만약 〈앞이 막혔는가?〉 → 우회전' },
+      IF_FRONT_BLOCKED_LEFT: { s: 1, t: '만약 〈앞이 막혔는가?〉 → 좌회전' },
+      MOVE: { s: 0, t: '앞으로 1칸 이동' }, RIGHT: { s: 0, t: '오른쪽으로 90° 회전' }, LEFT: { s: 0, t: '왼쪽으로 90° 회전' }
+    };
+    const SVG_BOT = (dir) => `<svg viewBox="0 0 40 40" style="transform:rotate(${dir * 90}deg)"><rect x="5" y="5" width="30" height="30" rx="8" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/><path d="M20 9 L29 24 L11 24 Z" fill="#FFFFFF"/></svg>`;
+    const SVG_GOAL = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#FFFFFF" stroke="#059669" stroke-width="3"/><circle cx="20" cy="20" r="8" fill="none" stroke="#059669" stroke-width="2"/></svg>';
+    const SVG_GUEST = '<svg viewBox="0 0 40 40"><circle cx="20" cy="12" r="6" fill="#0F172A"/><path d="M10 34 Q10 20 20 20 Q30 20 30 34 Z" fill="#0F172A"/></svg>';
+    function renderAct(page, id) {
+      const gen = ++ACT_GEN, alive = () => gen === ACT_GEN && page.isConnected;
+      const name = ACT_NAMES[id];
+      if (id === 'calc') {
+        const mine = actMem.get('calc').pick;
+        page.innerHTML = `<div class="act"><h1>${name}</h1><p class="a-q">${ACT_CALC.q}</p><p class="a-note"><b>한 번만 고를 수 있어요 · 신중하게!</b></p>
+          <div class="lp-opts">${ACT_CALC.o.map((o, k) => `<button type="button" class="lp-opt${mine != null ? (k === ACT_CALC.a && mine === k ? ' good' : mine === k ? ' bad' : '') : ''}" data-k="${k}"${mine != null ? ' disabled' : ''}><span>${k + 1}. ${o}</span></button>`).join('')}</div>
+          <div class="a-msg ${mine == null ? '' : mine === ACT_CALC.a ? 'good' : 'bad'}">${mine == null ? '' : mine === ACT_CALC.a ? '⭕ 정답이에요!' : '❌ 아쉬워요! 아래 풀이를 봐요'}</div>
+          ${mine != null ? `<div class="a-ex">${ACT_CALC.e}</div>` : ''}</div>`;
+        page.querySelectorAll('.lp-opt').forEach((b) => b.addEventListener('click', () => {
+          if (actMem.get('calc').pick != null) return;
+          const k = +b.dataset.k; actMem.set('calc', { pick: k });
+          window.wsSet('act_calc', `${ACT_CALC.o[k]} ${k === ACT_CALC.a ? '⭕' : '❌'}`);
+          renderAct(page, id);
+        }));
+        return;
+      }
+      if (id === 'c1' || id === 'c2') {
+        const lv = CG_LV[id], m = actMem.get(id);
+        let prog = Array.isArray(m.prog) ? m.prog.filter((x) => CG_BLK[x]).slice(0, lv.max) : [];
+        let guests = id === 'c2' ? (Array.isArray(m.guests) && m.guests.length === 2 ? m.guests : null) : [];
+        const pickGuests = () => { const g = []; while (g.length < 2) { const c = lv.cand[Math.floor(Math.random() * lv.cand.length)]; if (!g.some((p) => p[0] === c[0] && p[1] === c[1])) g.push(c); } return g; };
+        if (!guests) { guests = pickGuests(); actMem.set(id, { guests }); }
+        let walls = [...lv.base, ...guests], bot = { ...lv.start }, seen = new Set([`${bot.r},${bot.c}`]), running = false, active = -1;
+        page.innerHTML = `<div class="act"><h1>${lv.name}</h1>
+          <p class="a-note">로봇이 <b>목적지(초록 칸)</b>까지 가도록 블록을 <b>최대 ${lv.max}개</b> 넣어요. 매 턴 위에서부터 조건을 검사해 하나만 실행해요.</p>
+          <div class="cg-board" id="cg-board" style="grid-template-columns:repeat(${lv.size},1fr);grid-template-rows:repeat(${lv.size},1fr)"></div>
+          <div class="cg-legend"><span><i style="background:#334155"></i>의자</span>${id === 'c2' ? '<span><i style="background:#F59E0B"></i>손님</span>' : ''}<span><i style="background:#D1FAE5;border:2px solid #059669"></i>목적지</span><span><i style="background:#2563EB"></i>로봇(삼각형 = 앞)</span></div>
+          <div class="a-msg" id="cg-msg"></div>
+          <div class="cg-prog" id="cg-prog"></div>
+          <div class="a-row"><button type="button" class="a-btn" id="cg-run">▶ 출발</button><button type="button" class="a-btn ghost" id="cg-clear">↺ 블록 비우기</button></div>
+          ${id === 'c2' ? '<button type="button" class="a-btn ghost" id="cg-guest">손님 자리 바꾸기</button>' : ''}
+          <p class="a-note">블록 꾸러미 · 눌러서 넣어요</p>
+          <div class="cg-pal">${Object.keys(CG_BLK).map((k) => `<button type="button" class="cg-blk${CG_BLK[k].s ? ' sensor' : ''}" data-b="${k}">${CG_BLK[k].t}</button>`).join('')}</div></div>`;
+        const board = page.querySelector('#cg-board'), progEl = page.querySelector('#cg-prog'), msg = page.querySelector('#cg-msg');
+        const say = (t, cls = '') => { msg.className = 'a-msg ' + cls; msg.textContent = t; };
+        const blocked = (r, c) => r < 0 || r >= lv.size || c < 0 || c >= lv.size || walls.some((w) => w[0] === r && w[1] === c);
+        const drawBoard = () => {
+          let h = '';
+          for (let r = 0; r < lv.size; r++) for (let c = 0; c < lv.size; c++) {
+            const isG = guests.some((g) => g[0] === r && g[1] === c), isW = walls.some((w) => w[0] === r && w[1] === c), isGoal = lv.goal.r === r && lv.goal.c === c, isBot = bot.r === r && bot.c === c;
+            h += `<div class="cg-cell${seen.has(`${r},${c}`) ? ' visited' : ''}${isG ? ' guest' : isW ? ' wall' : ''}${isGoal ? ' goal' : ''}">${isBot ? SVG_BOT(bot.dir) : isGoal ? SVG_GOAL : isG ? SVG_GUEST : ''}</div>`;
+          }
+          board.innerHTML = h;
+        };
+        const drawProg = () => {
+          progEl.innerHTML = prog.length ? prog.map((k, i) => `<div class="cg-line${CG_BLK[k].s ? ' sensor' : ''}${i === active ? ' on' : ''}"><span>${i + 1}. ${CG_BLK[k].t}</span><button type="button" data-up="${i}" aria-label="위로">▲</button><button type="button" data-del="${i}" aria-label="빼기">✕</button></div>`).join('')
+            : '<div class="empty">아래 블록 꾸러미에서 눌러 넣어요</div>';
+          progEl.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.up; if (running || i < 1) return; [prog[i - 1], prog[i]] = [prog[i], prog[i - 1]]; save(); drawProg(); }));
+          progEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { if (running) return; prog.splice(+b.dataset.del, 1); save(); drawProg(); }));
+          say(`사용: ${prog.length} / ${lv.max}블록`);
+        };
+        const save = () => actMem.set(id, { prog: prog.slice() });
+        const reset = () => { bot = { ...lv.start }; seen = new Set([`${bot.r},${bot.c}`]); drawBoard(); };
+        page.querySelectorAll('.cg-blk').forEach((b) => b.addEventListener('click', () => {
+          if (running) return;
+          if (prog.length >= lv.max) { say(`최대 ${lv.max}블록까지만 쓸 수 있어요! ✕로 빼고 다시 골라요.`, 'bad'); return; }
+          prog.push(b.dataset.b); save(); drawProg();
+        }));
+        page.querySelector('#cg-clear').addEventListener('click', () => { if (running) return; prog = []; save(); reset(); drawProg(); });
+        const gBtn = page.querySelector('#cg-guest');
+        if (gBtn) gBtn.addEventListener('click', () => { if (running) return; guests = pickGuests(); walls = [...lv.base, ...guests]; actMem.set(id, { guests }); reset(); say('손님 자리가 바뀌었어요! 같은 블록으로도 통과할까요?'); });
+        const runBtn = page.querySelector('#cg-run');
+        const finish = (t, cls) => { running = false; active = -1; drawProg(); say(t, cls); runBtn.disabled = false; runBtn.textContent = '▶ 다시 출발'; };
+        runBtn.addEventListener('click', async () => {
+          if (running) return;
+          if (!prog.length) { say('블록을 먼저 넣어 주세요!', 'bad'); return; }
+          running = true; runBtn.disabled = true; runBtn.textContent = '달리는 중…'; reset();
+          const tries = (actMem.get(id).tries || 0) + 1; actMem.set(id, { tries });
+          const dr = [-1, 0, 1, 0], dc = [0, 1, 0, -1];
+          for (let step = 1; step <= 60; step++) {
+            let hit = -1, act = null;
+            for (let i = 0; i < prog.length; i++) {
+              const k = prog[i], rd = (bot.dir + 1) % 4, ld = (bot.dir + 3) % 4;
+              const front = blocked(bot.r + dr[bot.dir], bot.c + dc[bot.dir]), rOpen = !blocked(bot.r + dr[rd], bot.c + dc[rd]), lOpen = !blocked(bot.r + dr[ld], bot.c + dc[ld]);
+              if (k === 'IF_RIGHT_OPEN_TURN' && rOpen) { hit = i; act = 'RM'; break; }
+              if (k === 'IF_LEFT_OPEN_TURN' && lOpen) { hit = i; act = 'LM'; break; }
+              if (k === 'IF_FRONT_BLOCKED_RIGHT' && front) { hit = i; act = 'R'; break; }
+              if (k === 'IF_FRONT_BLOCKED_LEFT' && front) { hit = i; act = 'L'; break; }
+              if (k === 'MOVE') { hit = i; act = 'M'; break; }
+              if (k === 'RIGHT') { hit = i; act = 'R'; break; }
+              if (k === 'LEFT') { hit = i; act = 'L'; break; }
+            }
+            if (hit < 0) return finish('어떤 조건에도 맞지 않아 로봇이 멈췄어요! 기본 이동 블록이 필요해요.', 'bad');
+            active = hit; drawProg(); say(`스텝 ${step} / 60 · ${hit + 1}번 블록 작동`);
+            await actSleep(200); if (!alive()) return;
+            if (act === 'R') bot.dir = (bot.dir + 1) % 4;
+            else if (act === 'L') bot.dir = (bot.dir + 3) % 4;
+            else {
+              if (act === 'RM') bot.dir = (bot.dir + 1) % 4;
+              if (act === 'LM') bot.dir = (bot.dir + 3) % 4;
+              const nr = bot.r + dr[bot.dir], nc = bot.c + dc[bot.dir];
+              if (blocked(nr, nc)) { drawBoard(); return finish('쾅! 벽이나 손님에 부딪혔어요. 블록 순서를 다시 생각해 봐요.' + (tries >= 2 ? ' 힌트: ' + lv.tip : ''), 'bad'); }
+              bot.r = nr; bot.c = nc; seen.add(`${nr},${nc}`);
+            }
+            drawBoard();
+            if (bot.r === lv.goal.r && bot.c === lv.goal.c) {
+              if (!/성공/.test(window.wsGet('act_' + id))) window.wsSet('act_' + id, `성공 · ${prog.length}블록 · ${tries}번째`);
+              return finish(`서빙 성공! (${step}스텝 · ${prog.length}블록) 활동지에 적었어요.${id === 'c2' ? ' 손님 자리를 바꿔도 통과하는지 해 봐요!' : ''}`, 'good');
+            }
+          }
+          finish('60스텝이 넘었어요! 같은 길을 맴도는 것 같아요. 블록 순서를 바꿔 봐요.' + (tries >= 2 ? ' 힌트: ' + lv.tip : ''), 'bad');
+        });
+        reset(); drawProg();
+        return;
+      }
+      if (id === 'sim') {
+        const R = { ww: 'go', bw: 'go', wb: 'go', bb: 'go' }; Object.assign(R, actMem.get('sim').rules || {});
+        const CASES = [['ww', '<i class="lt-dot w"></i><i class="lt-dot w"></i> 둘 다 흰색'], ['bw', '<i class="lt-dot k"></i><i class="lt-dot w"></i> 왼쪽만 검정'], ['wb', '<i class="lt-dot w"></i><i class="lt-dot k"></i> 오른쪽만 검정'], ['bb', '<i class="lt-dot k"></i><i class="lt-dot k"></i> 둘 다 검정']];
+        const ACTS = [['go', '직진'], ['left', '좌회전'], ['right', '우회전'], ['stop', '정지']];
+        const KO = { go: '직진', left: '좌', right: '우', stop: '정지' };
+        page.innerHTML = `<div class="act"><h1>${name} 시뮬레이터</h1><p class="a-note">센서 두 개(왼쪽 L · 오른쪽 R)가 보는 4가지 경우마다 동작을 골라 출발! 한 바퀴를 돌면 완주예요.</p>
+          <canvas class="lt-cv" id="lt-cv" width="640" height="340"></canvas>
+          <div class="a-msg" id="lt-msg">처음엔 모두 '직진'이에요. 규칙을 바꿔 가며 출발해 봐요!</div>
+          <div class="a-row"><button type="button" class="a-btn" id="lt-run">▶ 출발</button><button type="button" class="a-btn ghost" id="lt-rst">↺ 처음 자리</button></div>
+          ${CASES.map((c) => `<div class="lt-rule"><b>${c[1]}</b><div class="lt-seg">${ACTS.map((a) => `<button type="button" data-c="${c[0]}" data-a="${a[0]}"${R[c[0]] === a[0] ? ' class="on"' : ''}>${a[1]}</button>`).join('')}</div></div>`).join('')}</div>`;
+        const cv = page.querySelector('#lt-cv'), W = 640, H = 340, ctx = cv.getContext('2d'), msg = page.querySelector('#lt-msg'), run = page.querySelector('#lt-run');
+        const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d');
+        o.fillStyle = '#FAF8F5'; o.fillRect(0, 0, W, H); o.strokeStyle = '#111827'; o.lineWidth = 20; o.lineJoin = 'round';
+        const x0 = 70, y0 = 50, w = 500, h = 240, rr = 100; o.beginPath(); o.moveTo(x0 + rr, y0); o.lineTo(x0 + w - rr, y0); o.arcTo(x0 + w, y0, x0 + w, y0 + rr, rr); o.lineTo(x0 + w, y0 + h - rr); o.arcTo(x0 + w, y0 + h, x0 + w - rr, y0 + h, rr); o.lineTo(x0 + rr, y0 + h); o.arcTo(x0, y0 + h, x0, y0 + h - rr, rr); o.lineTo(x0, y0 + rr); o.arcTo(x0, y0, x0 + rr, y0, rr); o.closePath(); o.stroke();
+        o.fillStyle = '#2563EB'; o.font = 'bold 18px Pretendard, sans-serif'; o.fillText('START', 262, 327);
+        const data = o.getImageData(0, 0, W, H).data; const dark = (x, y) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return false; return data[(y * W + x) * 4] < 100; };
+        let rb, raf = 0, acc = 0, lastAng = 0, stopN = 0, frames = 0, ls = false, rs = false;
+        const sens = () => { const fx = Math.cos(rb.a) * 16, fy = Math.sin(rb.a) * 16, lx = Math.cos(rb.a - Math.PI / 2) * 13, ly = Math.sin(rb.a - Math.PI / 2) * 13; return [[rb.x + fx + lx, rb.y + fy + ly], [rb.x + fx - lx, rb.y + fy - ly]]; };
+        const draw = () => { ctx.drawImage(off, 0, 0); const s = sens(); ls = dark(...s[0]); rs = dark(...s[1]);
+          ctx.save(); ctx.translate(rb.x, rb.y); ctx.rotate(rb.a); ctx.fillStyle = '#2563EB'; ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-16, -14, 32, 28, 7); else ctx.rect(-16, -14, 32, 28); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#0F172A'; ctx.fillRect(-12, -18, 12, 5); ctx.fillRect(-12, 13, 12, 5); ctx.restore();
+          s.forEach((p, i) => { ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fillStyle = (i ? rs : ls) ? '#F43F5E' : '#FDE68A'; ctx.fill(); ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 1.5; ctx.stroke(); }); };
+        const reset = () => { cancelAnimationFrame(raf); rb = { x: 300, y: 290, a: 0 }; acc = 0; lastAng = Math.atan2(rb.y - 170, rb.x - 320); stopN = 0; frames = 0; draw(); };
+        const ruleTxt = () => `흰흰 ${KO[R.ww]}/검흰 ${KO[R.bw]}/흰검 ${KO[R.wb]}/검검 ${KO[R.bb]}`;
+        const end = (t, good) => { cancelAnimationFrame(raf); msg.className = 'a-msg ' + (good ? 'good' : 'bad'); msg.textContent = t; run.disabled = false; run.textContent = '▶ 다시 출발';
+          const tries = (actMem.get('sim').tries || 0) + 1; actMem.set('sim', { tries });
+          if (good && !/완주/.test(window.wsGet('act_sim'))) window.wsSet('act_sim', `완주 · ${tries}번째`);
+          else if (!good && !window.wsGet('act_sim')) window.wsSet('act_sim', '도전 중'); };
+        const step = () => {
+          if (!alive()) return;
+          for (let k = 0; k < 2; k++) {
+            const s = sens(); ls = dark(...s[0]); rs = dark(...s[1]); const act = R[(ls ? 'b' : 'w') + (rs ? 'b' : 'w')], v = 1.5;
+            if (act === 'go') { rb.x += Math.cos(rb.a) * v; rb.y += Math.sin(rb.a) * v; stopN = 0; }
+            else if (act === 'left') { rb.a -= 0.06; rb.x += Math.cos(rb.a) * v * 0.6; rb.y += Math.sin(rb.a) * v * 0.6; stopN = 0; }
+            else if (act === 'right') { rb.a += 0.06; rb.x += Math.cos(rb.a) * v * 0.6; rb.y += Math.sin(rb.a) * v * 0.6; stopN = 0; }
+            else stopN++;
+            const ang = Math.atan2(rb.y - 170, rb.x - 320); let dd = ang - lastAng; if (dd > Math.PI) dd -= 2 * Math.PI; if (dd < -Math.PI) dd += 2 * Math.PI; acc += dd; lastAng = ang; frames++;
+          }
+          draw();
+          if (rb.x < 4 || rb.x > W - 4 || rb.y < 4 || rb.y > H - 4) return end('탈선! 어느 경우의 규칙이 문제였을까요?', false);
+          if (stopN > 90) return end('로봇이 멈춰 버렸어요. 정지 규칙을 다시 확인해 봐요!', false);
+          if (Math.abs(acc) >= Math.PI * 2) return end('한 바퀴 완주 성공! 활동지에 적었어요.', true);
+          if (frames > 3600) return end('시간 초과! 제자리를 맴도는 것 같아요.', false);
+          raf = requestAnimationFrame(step);
+        };
+        page.querySelectorAll('.lt-seg button').forEach((b) => b.addEventListener('click', () => {
+          R[b.dataset.c] = b.dataset.a; actMem.set('sim', { rules: { ...R } });
+          b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        }));
+        run.addEventListener('click', () => { reset(); msg.className = 'a-msg'; msg.textContent = '주행 중… 센서가 빨갛게 변하면 검은 선을 본 거예요'; run.disabled = true; run.textContent = '달리는 중…'; raf = requestAnimationFrame(step); });
+        page.querySelector('#lt-rst').addEventListener('click', () => { reset(); msg.className = 'a-msg'; msg.textContent = '출발 자리로 돌아왔어요.'; run.disabled = false; run.textContent = '▶ 출발'; });
+        reset();
+        return;
+      }
+      if (id === 'obs') {
+        let th = Math.min(40, Math.max(1, actMem.get('obs').th || 10));
+        page.innerHTML = `<div class="act"><h1>${name}: 몇 cm에서 멈출까?</h1><p class="a-note">초음파로 잰 거리가 <b>멈춤 기준</b>보다 가까워지면 "멈춰!" — 멈춰도 바퀴는 <b>조금 더 굴러가요</b>.</p>
+          <div class="ob-track"><div class="ln"></div><div class="bot" id="ob-bot"><svg viewBox="0 0 60 40"><rect x="4" y="6" width="50" height="28" rx="7" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/><rect x="10" y="1" width="16" height="6" rx="2" fill="#0F172A"/><rect x="10" y="33" width="16" height="6" rx="2" fill="#0F172A"/><circle cx="50" cy="14" r="3.5" fill="#FDE68A"/><circle cx="50" cy="26" r="3.5" fill="#FDE68A"/></svg></div><div class="wall">벽</div><div class="boom" id="ob-boom" hidden>쾅!</div></div>
+          <div class="ob-kpi"><div>초음파 거리<b id="ob-d">100cm</b></div><div>멈춤 기준<b id="ob-tv">${th}cm</b></div></div>
+          <div class="ob-set"><button type="button" class="a-btn ghost" id="ob-m" aria-label="1cm 줄이기">−</button><input type="range" min="1" max="40" value="${th}" id="ob-t" aria-label="멈춤 기준"><button type="button" class="a-btn ghost" id="ob-p" aria-label="1cm 늘리기">+</button></div>
+          <button type="button" class="a-btn" id="ob-run">▶ 출발</button>
+          <div class="a-msg" id="ob-msg">기준을 정하고 출발해 봐요. 1cm로 하면 어떻게 될까요?</div></div>`;
+        const bot = page.querySelector('#ob-bot'), T = page.querySelector('#ob-t'), msg = page.querySelector('#ob-msg'), run = page.querySelector('#ob-run'), boom = page.querySelector('#ob-boom');
+        let raf = 0;
+        const setTh = (v) => { th = Math.min(40, Math.max(1, v | 0)); T.value = th; page.querySelector('#ob-tv').textContent = th + 'cm'; actMem.set('obs', { th }); };
+        T.addEventListener('input', () => setTh(+T.value));
+        page.querySelector('#ob-m').addEventListener('click', () => setTh(th - 1));
+        page.querySelector('#ob-p').addEventListener('click', () => setTh(th + 1));
+        run.addEventListener('click', () => {
+          cancelAnimationFrame(raf); boom.hidden = true; run.disabled = true; msg.className = 'a-msg'; msg.textContent = '달리는 중…';
+          let d = 100, v = 0.55, braking = false; const t0 = th, brakeDist = 5;
+          const pos = () => { bot.style.left = (2 + (100 - Math.max(d, 0)) * 0.74) + '%'; page.querySelector('#ob-d').textContent = Math.max(0, Math.round(d)) + 'cm'; };
+          const done = (txt, good, rec) => { msg.className = 'a-msg ' + (good ? 'good' : 'bad'); msg.textContent = txt; run.disabled = false; run.textContent = '▶ 다시 출발'; window.wsSet('act_obs', rec); };
+          const f = () => {
+            if (!alive()) return;
+            if (!braking && d < t0) braking = true;
+            if (braking) v -= 0.55 * 0.55 / (2 * brakeDist);
+            if (v <= 0) { pos(); return done(`${Math.round(d)}cm 앞에서 정지! ${t0 > 25 ? '너무 일찍 멈춰서 좁은 통로는 못 지나갈 수도 있어요.' : '딱 좋아요! 멈춘 뒤 어느 쪽으로 돌지도 생각해 봐요.'}`, true, `${t0}cm → ${Math.round(d)}cm 앞 정지`); }
+            d -= v; if (d <= 0) { d = 0; pos(); boom.hidden = false; return done('쾅! 제동 거리 때문에 부딪혔어요. 기준을 더 크게 해 봐요!', false, `${t0}cm → 부딪힘`); }
+            pos(); raf = requestAnimationFrame(f);
+          };
+          pos(); raf = requestAnimationFrame(f);
+        });
+        return;
+      }
     }
     const cleanParts = (arr) => (Array.isArray(arr) ? arr : String(arr || '').split(',')).map((t) => String(t).trim()).filter((t) => PART_IDS.includes(t));
     (function livePage() {
@@ -309,7 +596,7 @@
       const room = (Q.get('c') || Q.get('room') || '').trim().slice(0, 20);
       const view = Q.get('view') || (Q.has('c') ? 'class' : '');
       const urlParts = cleanParts(Q.get('parts'));
-      if (urlParts.length) setParts(urlParts);
+      setParts(urlParts.length ? urlParts : null);   // v.13 칸 번호는 늘 1, 2, 3 … 자동
       if (!view) return;
       let dev = ''; try { dev = localStorage.getItem('zaa_dev') || Math.random().toString(36).slice(2, 10); localStorage.setItem('zaa_dev', dev); } catch (_) { dev = Math.random().toString(36).slice(2, 10); }
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -364,6 +651,8 @@
             page.querySelectorAll('.lp-opt').forEach((b) => b.addEventListener('click', () => { if (window.wsGet('q' + i)) return; window.wsSet('q' + i, String(+b.dataset.k + 1)); draw(); }));
           };
           draw();
+        } else if (v === 'act') {
+          renderAct(page, opt.id);
         } else if (v === 'five') {
           let sent = mem.get(tag + '_sent') || 0;
           page.innerHTML = `<h1>오늘 수업을 다섯 글자로!</h1><p>느낀 점 · 배운 점 · 하고 싶은 말<br>이름 없이 글자만 선생님 화면에 모여요</p>
@@ -434,14 +723,16 @@
         const apply = (d) => {
           let s = d && d.stage && typeof d.stage === 'object' ? d.stage : null;
           if (s && d.t && Date.now() - d.t > 4 * 3600e3) s = null;      // 4시간 넘은 옛 장은 무시
-          const v = s && ['vote', 'survey', 'five', 'quiz'].includes(s.s) ? s.s : 'sheet';
+          let v = s && ['vote', 'survey', 'five', 'quiz', 'act'].includes(s.s) ? s.s : 'sheet';
+          if (v === 'act' && !ACT_NAMES[s.id]) v = 'sheet';   // 모르는 활동이면 활동지
           if (s && typeof s.label === 'string') hubLabel = s.label.slice(0, 40);
           openGate();   // 첫 응답을 받은 뒤 → 반 이름으로 미리 채움
-          const opt = { i: s ? Number(s.i) || 0 : 0, q: s && s.q === 'r2' ? 'r2' : 'a', since: s ? Number(s.since) || 0 : 0, form: s && typeof s.form === 'string' ? s.form : '', parts: cleanParts(s && s.parts) };
+          const opt = { i: s ? Number(s.i) || 0 : 0, q: s && s.q === 'r2' ? 'r2' : 'a', since: s ? Number(s.since) || 0 : 0, form: s && typeof s.form === 'string' ? s.form : '', parts: cleanParts(s && s.parts), id: v === 'act' ? s.id : '' };
           if (s && typeof s.padlet === 'string' && window.setPadlet) window.setPadlet(s.padlet);
           const sig = JSON.stringify([v, v === 'sheet' ? opt.parts : opt]);
-          cbMsg.textContent = v === 'sheet' ? '활동지를 써요 · 선생님 화면을 따라가요' : v === 'vote' ? '지금은 투표 시간!' : v === 'survey' ? '지금은 만족도 조사' : v === 'quiz' ? '지금은 센서 퀴즈!' : '지금은 다섯 글자 소감';
+          cbMsg.textContent = v === 'sheet' ? '활동지를 써요 · 선생님 화면을 따라가요' : v === 'vote' ? '지금은 투표 시간!' : v === 'survey' ? '지금은 만족도 조사' : v === 'quiz' ? '지금은 센서 퀴즈!' : v === 'act' ? `함께 해요: ${ACT_NAMES[opt.id]}` : '지금은 다섯 글자 소감';
           if (sig === lastSig) return; lastSig = sig;
+          ACT_GEN++;   // 진행 중이던 활동 움직임 멈춤
           if (v === 'sheet') { page.hidden = true; page.innerHTML = ''; setParts(opt.parts.length ? opt.parts : (urlParts.length ? urlParts : null)); }
           else { render(page, v, opt); page.hidden = false; page.scrollTop = 0; }
         };
@@ -538,6 +829,13 @@
     // 인쇄·PDF(브라우저 메뉴·Ctrl+P 포함)에서도 이름 끝 글자를 *로
     const nmEl = document.querySelector('[data-k="name"]');
     window.addEventListener('beforeprint', () => { nmEl.dataset.real = nmEl.value; nmEl.value = maskName(nmEl.value); });
+    // v.13 인쇄·PDF는 A4 세로 한 장: 내용 높이에 맞춰 줄임(넓은 화면은 화면 배치 = 인쇄 배치라 그대로 재고, 좁은 화면은 0.72)
+    window.addEventListener('beforeprint', () => {
+      const sh = document.getElementById('sheet'), mm = 96 / 25.4;
+      let z = 0.72;
+      if (window.innerWidth > 820) { const cs = getComputedStyle(sh); const h = sh.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); z = Math.min(1, (277 * mm - 4) / h); }
+      document.documentElement.style.setProperty('--pz', String(Math.max(0.6, z).toFixed(3)));
+    });
     window.addEventListener('afterprint', () => { if (nmEl.dataset.real != null) { nmEl.value = nmEl.dataset.real; delete nmEl.dataset.real; } });
     // 패들렛: ① 기기 공유 시트(태블릿·휴대폰 → 패들렛 앱 바로 선택) ② 아니면 이미지 저장 + 우리 반 패들렛 열기
     const PAD_RE = /^https:\/\/([\w-]+\.)?padlet\.(com|org)\//;
